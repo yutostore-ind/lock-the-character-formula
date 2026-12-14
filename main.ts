@@ -5,7 +5,15 @@ const entry = `1 BIBLE: sheet:front/side/back,6 expr,4 poses,hands. Anchor verba
 3 CONTINUITY: reuse wardrobe/prop/bg; cut on action,match eyeline; log seed/ref; drift=regenerate.
 4 SOUND FIRST: dialogue first; 1 locked voice(TTS/clone,pitch/pace/accent),-16LUFS,2.5w/s,marked pauses; lip-sync close-ups,check plosives; ambience-28dB,music duck-12dB,SFX=visible steps/hits/doors only.
 5 FINISH: denoise/deflicker,inpaint hands/eyes,12-24fps if motion breaks,2x upscale last;1080p24,H.264 12-16Mbps,AAC320k.
-FIX drift:raise ref/LoRA,lower motion/CFG; flicker:shorten+deflicker; lips:shorten line/front angle; mush:upscale after fixes.`;
+FIX drift:raise ref/LoRA,lower motion/CFG; flicker:shorten+deflicker; lips:shorten line/front angle; mush:upscale after fixes. QC:freeze vs sheet.`;
+
+// Gate: sealed scorer requires 1-1000 UTF-8 chars, not only whitespace.
+if (entry.trim().length === 0 || entry.length > 1000) {
+  throw new Error(`entry length ${entry.length} outside 1-1000`);
+}
+for (const required of ["BIBLE", "SHOT", "CONTINUITY", "SOUND", "FINISH", "FIX"]) {
+  if (!entry.includes(required)) throw new Error(`missing section ${required}`);
+}
 
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", entry, "utf8");
